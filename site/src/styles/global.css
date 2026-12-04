@@ -232,6 +232,15 @@ section[id], span[id] { scroll-margin-top: 72px; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 
+/* copy-to-clipboard microbutton (model answers) */
+.copy-btn {
+  font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px;
+  border: 1px solid var(--line-2); border-radius: 2px; color: var(--ink-3); transition: 0.15s;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--line-strong); background: var(--surface-2); }
+.copy-btn.is-done { color: var(--signal); border-color: var(--signal); }
+
 /* native <select> popups: the option list is drawn by the browser/OS and does
    not reliably pick up the field's inline background, while the text inherits
    the light --ink color, so dark mode can end up light-on-light. Pin both colors
