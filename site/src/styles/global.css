@@ -232,6 +232,14 @@ section[id], span[id] { scroll-margin-top: 72px; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 
+/* native <select> popups: the option list is drawn by the browser/OS and does
+   not reliably pick up the field's inline background, while the text inherits
+   the light --ink color, so dark mode can end up light-on-light. Pin both colors
+   to the theme tokens so the list stays legible in either theme. */
+select option, select optgroup { background-color: var(--surface-2); color: var(--ink); }
+select optgroup { color: var(--ink-2); font-style: normal; }
+select option:checked { background-color: var(--surface-3); color: var(--ink); }
+
 /* pill badge for verdicts */
 .verdict { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 9px; border-radius: 2px; border: 1px solid; }
 .verdict--yes { color: var(--signal); border-color: var(--signal); background: var(--signal-dim); }
