@@ -142,6 +142,52 @@ export function Reveal({ children, as: As = 'div', className = '', delay = 0, ..
   )
 }
 
+/* ————————————————— copy to clipboard ————————————————— */
+async function writeClipboard(text) {
+  if (navigator.clipboard?.writeText && window.isSecureContext) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  // fallback for non-secure origins (e.g. LAN preview over http)
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.setAttribute('readonly', '')
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+  document.body.appendChild(ta)
+  ta.select()
+  try {
+    if (!document.execCommand('copy')) throw new Error('copy command rejected')
+  } finally {
+    ta.remove()
+  }
+}
+
+export function CopyButton({ text, title = 'Copy response' }) {
+  const [state, setState] = useState('idle') // idle | copied | failed
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const onCopy = async () => {
+    try {
+      await writeClipboard(text)
+      setState('copied')
+    } catch {
+      setState('failed')
+    }
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setState('idle'), 1800)
+  }
+  return (
+    <button type="button" className={`copy-btn ${state === 'copied' ? 'is-done' : ''}`} onClick={onCopy} title={title} aria-label={title}>
+      {state === 'copied' ? (
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+      ) : (
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1.5" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
+      )}
+      <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy'}</span>
+    </button>
+  )
+}
+
 /* ————————————————— misc ————————————————— */
 export function useMedia(query) {
   const [m, setM] = useState(() => window.matchMedia(query).matches)

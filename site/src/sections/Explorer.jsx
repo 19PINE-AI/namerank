@@ -3,7 +3,7 @@ import cohorts from '../data/cohorts.json'
 import stats from '../data/stats.json'
 import {
   fmt, pct, modelLabel, MiniMd, catColor, useData, useMedia,
-  classifyCase, CASE_KIND_META, Reveal,
+  classifyCase, CASE_KIND_META, Reveal, CopyButton,
 } from '../lib/ui.jsx'
 import { DotStrip, Heatmap, RampLegend, Meter } from '../components/charts.jsx'
 
@@ -84,6 +84,7 @@ function AnswerCard({ a }) {
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: m.color, flex: 'none' }} />
         <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--ink)' }}>{modelLabel(a.model)}</span>
         <span className={`verdict ${v === 'recognised' ? 'verdict--yes' : 'verdict--no'}`} style={{ color: m.color, borderColor: v === 'recognised' ? 'var(--signal)' : 'var(--line-2)' }}>{m.label}</span>
+        {a.response && <span style={{ marginLeft: 'auto' }}><CopyButton text={a.response} title={`Copy ${modelLabel(a.model)}’s full answer`} /></span>}
       </div>
       <div style={{ fontSize: '0.87rem', lineHeight: 1.5, color: a.refusal ? 'var(--ink-3)' : 'var(--ink-2)', fontStyle: a.refusal ? 'italic' : 'normal', maxWidth: 'none' }}>
         <MiniMd text={long && !open ? text.slice(0, 300) + '…' : text} />
@@ -347,7 +348,10 @@ function CaseDetail({ c, onPrev, onNext, hasPrev, hasNext }) {
         “…about <b style={{ color: 'var(--ink)' }}>{c.name}</b>, who is {c.context}.”
       </div>
 
-      <div className="tag" style={{ margin: '16px 0 6px' }}>The model’s answer, verbatim</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '16px 0 6px' }}>
+        <span className="tag">The model’s answer, verbatim</span>
+        {c.response && <CopyButton text={c.response} title="Copy the model’s full answer" />}
+      </div>
       <div style={{ fontSize: '0.9rem', color: c.refusal ? 'var(--ink-3)' : 'var(--ink-2)', border: '1px solid var(--line)', borderRadius: 3, padding: '12px 14px', maxWidth: 'none', fontStyle: c.refusal ? 'italic' : 'normal' }}>
         {c.response ? <MiniMd text={c.response} /> : '(empty response)'}
       </div>
